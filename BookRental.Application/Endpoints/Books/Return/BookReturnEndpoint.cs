@@ -1,9 +1,12 @@
 ﻿using BookRental.Domain.Interfaces.Repository;
 using FastEndpoints;
+using Microsoft.Extensions.Logging;
 
 namespace BookRental.Application.Endpoints.Books.Return;
 
-public class BookReturnEndpoint(IBookRepository bookRepository) : Endpoint<BookReturnRequest, BookReturnResponse>
+public class BookReturnEndpoint(
+    ILogger<BookReturnEndpoint> logger,
+    IBookRepository bookRepository) : Endpoint<BookReturnRequest, BookReturnResponse>
 {
     public override void Configure()
     {
@@ -12,6 +15,8 @@ public class BookReturnEndpoint(IBookRepository bookRepository) : Endpoint<BookR
 
     public override async Task HandleAsync(BookReturnRequest req, CancellationToken ct)
     {
+        logger.LogInformation("Handling Book Return Request. Book Identifier: {Identifier}", req.Identifier);
+        
         var book = await bookRepository.GetByIdentifierAsync(req.Identifier);
         if (book is null)
             AddError("Book not found.");

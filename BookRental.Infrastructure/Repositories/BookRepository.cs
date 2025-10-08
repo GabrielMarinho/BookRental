@@ -1,4 +1,5 @@
-﻿using BookRental.Domain.Entities;
+﻿using System.Globalization;
+using BookRental.Domain.Entities;
 using BookRental.Domain.Interfaces.Repository;
 using BookRental.Infrastructure.Context;
 using Microsoft.EntityFrameworkCore;
@@ -7,10 +8,23 @@ namespace BookRental.Infrastructure.Repositories;
 
 public class BookRepository(BookRentalContext context) : BaseRepository(context), IBookRepository
 {
-    public async Task<(int total, IEnumerable<Book>? books)> GetAllAsync(int pageNumber, int pageSize)
+    public async Task<(int total, IEnumerable<Book>? books)> GetAllAsync(int pageNumber, int pageSize, string? term)
     {
-        var totalRecords = await Context.Books.CountAsync();
-        var result = await Context.Books
+        var query = Context.Books.AsQueryable();
+
+        if (!string.IsNullOrEmpty(term))
+        {
+            var baseTerm = term.AsSpan();
+            var upperTerm = new Span<char>();
+            var searchTerm = baseTerm
+                .ToUpper(upperTerm, CultureInfo.CurrentCulture)
+                .ToString();
+            
+            query = query.Where(e => e.NameNormalized.Contains(searchTerm));
+        }
+
+        var totalRecords = await query.CountAsync();
+        var result = await query
             .OrderBy(e => e.Name)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
@@ -21,7 +35,7 @@ public class BookRepository(BookRentalContext context) : BaseRepository(context)
 
     public Task<Book?> GetByIdentifierAsync(Guid identifier)
     {
-        throw new NotImplementedException();
+        return Context.Books.FirstOrDefaultAsync(e => e.Identifier == identifier);
     }
 
     public async Task UpdateTotalAvailableAsync(Guid identifier, int totalAvailable)

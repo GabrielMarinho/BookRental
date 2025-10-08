@@ -4,10 +4,10 @@ namespace BookRental.Application.Endpoints.Books.List;
 
 public class BookListRequest
 {
-    [FromQuery, BindFrom("pageNumber")]
+    [BindFrom("pageNumber")]
     public int PageNumber { get; set; }
-    [FromQuery, BindFrom("pageSize")]
+    [BindFrom("pageSize")]
     public int PageSize { get; set; }
-    [FromQuery, BindFrom("term")]
+    [BindFrom("term")]
     public string? Term { get; set; }
 }

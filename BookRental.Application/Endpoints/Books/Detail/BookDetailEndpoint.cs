@@ -1,10 +1,13 @@
 ﻿using BookRental.Domain.Extensions;
 using BookRental.Domain.Interfaces.Repository;
 using FastEndpoints;
+using Microsoft.Extensions.Logging;
 
 namespace BookRental.Application.Endpoints.Books.Detail;
 
-public class BookDetailEndpoint(IBookRepository bookRepository) : Endpoint<BookDetailRequest, BookDetailResponse>
+public class BookDetailEndpoint(
+    ILogger<BookDetailEndpoint> logger,
+    IBookRepository bookRepository) : Endpoint<BookDetailRequest, BookDetailResponse>
 {
     public override void Configure()
     {
@@ -13,6 +16,8 @@ public class BookDetailEndpoint(IBookRepository bookRepository) : Endpoint<BookD
 
     public override async Task HandleAsync(BookDetailRequest req, CancellationToken ct)
     {
+        logger.LogInformation("Handling Book Detail Request. Book Identifier: {Identifier}", req.Identifier);
+
         var book = await bookRepository
             .GetByIdentifierAsync(req.Identifier);
         

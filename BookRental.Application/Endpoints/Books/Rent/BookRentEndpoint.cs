@@ -1,17 +1,22 @@
 ﻿using BookRental.Domain.Interfaces.Repository;
 using FastEndpoints;
+using Microsoft.Extensions.Logging;
 
 namespace BookRental.Application.Endpoints.Books.Rent;
 
-public class BookRentEndpoint(IBookRepository bookRepository) : Endpoint<BookRentRequest, BookRentResponse>
+public class BookRentEndpoint(
+    ILogger<BookRentEndpoint> logger,
+    IBookRepository bookRepository) : Endpoint<BookRentRequest, BookRentResponse>
 {
     public override void Configure()
     {
-        Post("/book/{Identifier:guid}/rent");
+        Put("/book/{Identifier:guid}/rent");
     }
 
     public override async Task HandleAsync(BookRentRequest req, CancellationToken ct)
     {
+        logger.LogInformation("Handling Book Rent Request. Book Identifier: {Identifier}", req.Identifier);
+        
         var book = await bookRepository.GetByIdentifierAsync(req.Identifier);
         if (book is null)
             AddError("Book not found.");
