@@ -44,14 +44,10 @@ public static class InfrastructureDependency
         services.AddScoped<IBookRepository, BookRepository>();
     }
     
-    public static async Task ExecuteSeedData(IServiceProvider serviceProvider)
+    public static async Task ExecuteDataBaseMigration(IServiceProvider serviceProvider)
     {
-        // using var scope = serviceProvider.CreateScope();
-        // 
-        // var dbContext = scope.ServiceProvider.GetRequiredService<BookRentalContext>();
-        // await dbContext.Database.MigrateAsync();
-        // 
-        // var seedData = new CreateTestUserSeed(serviceProvider);
-        // await seedData.CreateTestUser();
+        using var scope = serviceProvider.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<BookRentalContext>();
+        await dbContext.Database.MigrateAsync();
     }
 }

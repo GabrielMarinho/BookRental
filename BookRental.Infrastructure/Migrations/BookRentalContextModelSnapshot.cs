@@ -46,6 +46,11 @@ namespace BookRental.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
 
+                    b.Property<string>("NameNormalized")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
                     b.Property<int>("Total")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")

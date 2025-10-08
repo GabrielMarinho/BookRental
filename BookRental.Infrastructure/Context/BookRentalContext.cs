@@ -33,19 +33,69 @@ public class BookRentalContext(DbContextOptions<BookRentalContext> options) : Ba
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseSeeding((context, _) =>
+        optionsBuilder.UseAsyncSeeding(async (context, _, cancellationToken) =>
         {
-            var total = context.Set<Book>().Count();
+            var total = await context.Set<Book>().CountAsync(cancellationToken);
             if (total > 0)
                 return;
 
-            context.Set<Book>().Add(new Book { Id = 1, Name = "On the Origin of Species", Total = 10, TotalAvailable = 9, Identifier = Guid.NewGuid(), CreatedAt = DateTime.Now, Active = true });
-            context.Set<Book>().Add(new Book { Id = 2, Name = "The Great Gatsby", Total = 10, TotalAvailable = 5, Identifier = Guid.NewGuid(), CreatedAt = DateTime.Now, Active = true});
-            context.Set<Book>().Add(new Book { Id = 3, Name = "The Catcher In The Rye", Total = 10, TotalAvailable = 1, Identifier = Guid.NewGuid(), CreatedAt = DateTime.Now, Active = true});
-            context.Set<Book>().Add(new Book { Id = 4, Name = "1984", Total = 10, TotalAvailable = 10, Identifier = Guid.NewGuid(), CreatedAt = DateTime.Now, Active = true});
-            context.Set<Book>().Add(new Book { Id = 5, Name = "The Outsiders", Total = 10, TotalAvailable = 0, Identifier = Guid.NewGuid(), CreatedAt = DateTime.Now, Active = false});
+            context.Set<Book>().Add(new Book
+            {
+                Id = 1, 
+                Name = "On the Origin of Species",
+                NameNormalized = "ON THE ORIGIN OF SPECIES",
+                Total = 10, 
+                TotalAvailable = 9, 
+                Identifier = Guid.NewGuid(), 
+                CreatedAt = DateTime.Now, 
+                Active = true
+            });
+            context.Set<Book>().Add(new Book
+            {
+                Id = 2, 
+                Name = "The Great Gatsby",
+                NameNormalized = "THE GREAT GATSBY", 
+                Total = 10, 
+                TotalAvailable = 5, 
+                Identifier = Guid.NewGuid(), 
+                CreatedAt = DateTime.Now, 
+                Active = true
+            });
+            context.Set<Book>().Add(new Book
+            {
+                Id = 3, 
+                Name = "The Catcher In The Rye", 
+                NameNormalized = "THE CATCHER IN THE RYE", 
+                Total = 10, 
+                TotalAvailable = 1, 
+                Identifier = Guid.NewGuid(), 
+                CreatedAt = DateTime.Now, 
+                Active = true
+            });
+            context.Set<Book>().Add(new Book
+            {
+                Id = 4, 
+                Name = "1984",
+                NameNormalized = "1984", 
+                Total = 10, 
+                TotalAvailable = 10, 
+                Identifier = Guid.NewGuid(), 
+                CreatedAt = DateTime.Now, 
+                Active = true
+            });
+            context.Set<Book>().Add(new Book
+            {
+                Id = 5, 
+                Name = "The Outsiders",
+                NameNormalized = "THE OUTSIDERS", 
+                Total = 10, 
+                TotalAvailable = 0, 
+                Identifier = Guid.NewGuid(), 
+                CreatedAt = DateTime.Now, 
+                Active = false
+            });
             
-            context.SaveChanges();
+            await context.SaveChangesAsync(cancellationToken);
         });
         
         base.OnConfiguring(optionsBuilder);

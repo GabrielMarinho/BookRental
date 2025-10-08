@@ -36,7 +36,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-await InfrastructureDependency.ExecuteSeedData(app.Services);
+await InfrastructureDependency.ExecuteDataBaseMigration(app.Services);
 
 app.UseExceptionHandler();
 

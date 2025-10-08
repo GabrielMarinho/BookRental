@@ -21,6 +21,11 @@ public class BookMapping : IEntityTypeConfiguration<Book>
             .HasMaxLength(200)
             .HasColumnType("varchar(200)"); // MySQL
 
+        builder.Property(b => b.NameNormalized)
+            .IsRequired()
+            .HasMaxLength(200)
+            .HasColumnType("varchar(200)"); // MySQL
+        
         builder.Property(b => b.Total)
             .IsRequired()
             .HasColumnType("int")
