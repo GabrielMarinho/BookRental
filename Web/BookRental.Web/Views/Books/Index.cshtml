@@ -1,0 +1,39 @@
+﻿@model BookRental.Web.Services.BookListResult
+@{
+    ViewData["Title"] = "Books";
+}
+<h2>Books</h2>
+<form method="get" class="row g-3 mb-3">
+    <div class="col-auto">
+        <input type="text" name="term" placeholder="Search term" class="form-control" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-secondary">Search</button>
+    </div>
+</form>
+<table class="table table-striped">
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Total</th>
+        <th>Available</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    @if (Model?.books != null)
+    {
+        foreach (var b in Model.books)
+        {
+            <tr>
+                <td>@b.Name</td>
+                <td>@b.Total</td>
+                <td>@b.TotalAvailable</td>
+                <td>
+                    <a asp-controller="Books" asp-action="Detail" asp-route-id="@b.Identifier" class="btn btn-sm btn-primary">Details</a>
+                </td>
+            </tr>
+        }
+    }
+    </tbody>
+</table>
