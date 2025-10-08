@@ -44,7 +44,11 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication()
     .UseAuthorization()
-    .UseFastEndpoints()
+    .UseFastEndpoints(c =>
+    {
+        // To create a new user, POST to /user, comment this line
+        c.Endpoints.Filter = ep => !ep.Verbs.Contains("POST") || !ep.Routes.Contains("/user");
+    })
     .UseSwaggerGen();
 
 await app.RunAsync();
