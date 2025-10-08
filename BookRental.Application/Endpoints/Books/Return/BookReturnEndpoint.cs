@@ -24,6 +24,12 @@ public class BookReturnEndpoint(
         ThrowIfAnyErrors();
         
         var totalAvailable = book?.TotalAvailable + 1 ?? 0;
+        
+        if (totalAvailable > book?.Total)
+            AddError("Cannot return book. The number of available copies cannot exceed the total inventory.");
+        
+        ThrowIfAnyErrors();
+        
         await bookRepository.UpdateTotalAvailableAsync(req.Identifier, totalAvailable);
         
         await Send.OkAsync(new BookReturnResponse(totalAvailable), ct);
