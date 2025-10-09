@@ -1,0 +1,45 @@
+﻿@startuml
+title BookRental API - High Level Architecture
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam dpi 160
+
+package "BookRental" {
+  component "API\n(BookRental.Api)" as API
+  component "Application\n(BookRental.Application)" as APP
+  component "Domain\n(BookRental.Domain)" as DOMAIN
+  component "Infrastructure\n(BookRental.Infrastructure)" as INFRA
+}
+
+database "MySQL DB" as DB
+node "JWT/Auth" as JWT
+
+API --> APP : FastEndpoints\nEndpoints
+APP --> DOMAIN : Uses DTOs & Interfaces
+APP --> INFRA : Calls via DI\nRepositories, Services
+INFRA --> DOMAIN : Implements Interfaces\nUses Entities
+INFRA --> DB : EF Core
+API --> JWT : FastEndpoints.Security\nToken issuance
+
+note right of API
+- Configured in Program.cs
+- Uses Authentication/Authorization
+- Swagger via FastEndpoints.Swagger
+end note
+
+note left of APP
+Endpoints depend on:
+- IBookRepository
+- IUserService
+- ILogger<T>
+end note
+
+note bottom of DOMAIN
+Contains:
+- Entities (Book, User, ...)
+- DTOs (BookDto, ...)
+- Interfaces (IBookRepository, IUserService)
+end note
+
+@enduml

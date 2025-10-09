@@ -1,0 +1,31 @@
+﻿@startuml
+title POST /login - User Login
+skinparam dpi 160
+
+actor Client
+participant "LoginEndpoint" as Endpoint
+participant "IUserService" as UserSvcI
+participant "UserService" as UserSvc
+participant "JwtBearer" as Jwt
+
+Client -> Endpoint : HTTP POST /login { email, password }
+activate Endpoint
+Endpoint -> UserSvcI : ValidateUserAsync(email, password)
+activate UserSvcI
+UserSvcI -> UserSvc : (DI) call implementation
+activate UserSvc
+UserSvc --> UserSvcI : true | false
+deactivate UserSvc
+UserSvcI --> Endpoint : isValid
+deactivate UserSvcI
+Endpoint -> Endpoint : if !isValid AddError("User not found or invalid password")\nThrowIfAnyErrors()
+Endpoint -> Jwt : CreateToken(SigningKey from config, claims: Email)
+Jwt --> Endpoint : jwtToken
+Endpoint --> Client : 200 OK { email, jwtToken }
+deactivate Endpoint
+
+note over Endpoint
+AllowAnonymous()
+Token expiry: +1 hour (UTC)
+end note
+@enduml

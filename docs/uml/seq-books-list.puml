@@ -1,0 +1,26 @@
+﻿@startuml
+title GET /books - List Books
+skinparam dpi 160
+
+actor Client
+participant "BookListEndpoint" as Endpoint
+participant "IBookRepository" as RepoI
+participant "BookRepository" as Repo
+database "DB" as DB
+
+Client -> Endpoint : HTTP GET /books?pageNumber=&pageSize=&term=
+activate Endpoint
+Endpoint -> RepoI : GetAllAsync(pageNumber, pageSize, term)
+activate RepoI
+RepoI -> Repo : (DI) call implementation
+activate Repo
+Repo -> DB : Query Books with filter, order, skip/take
+DB --> Repo : List<Book>, TotalCount
+Repo --> RepoI : (total, books)
+deactivate Repo
+RepoI --> Endpoint : (total, books)
+deactivate RepoI
+Endpoint -> Endpoint : Map to BookDto via ToDto()
+Endpoint --> Client : 200 OK { total, books[] }
+deactivate Endpoint
+@enduml

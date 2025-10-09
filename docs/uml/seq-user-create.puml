@@ -1,0 +1,30 @@
+﻿@startuml
+title POST /user - Create User
+skinparam dpi 160
+
+actor Client
+participant "CreateUserEndpoint" as Endpoint
+participant "IUserService" as UserSvcI
+participant "UserService" as UserSvc
+participant "Identity Store" as Identity
+
+Client -> Endpoint : HTTP POST /user { username, password }
+activate Endpoint
+Endpoint -> UserSvcI : CreateUserAsync(username, password)
+activate UserSvcI
+UserSvcI -> UserSvc : (DI) call implementation
+activate UserSvc
+UserSvc -> Identity : Create user with password\n(ASP.NET Identity)
+Identity --> UserSvc : result
+UserSvc --> UserSvcI : void/exception
+deactivate UserSvc
+UserSvcI --> Endpoint : ok
+deactivate UserSvcI
+Endpoint --> Client : 204 No Content
+deactivate Endpoint
+
+note over Endpoint
+AllowAnonymous()
+Program.cs filter may block this in prod
+end note
+@enduml

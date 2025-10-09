@@ -1,0 +1,39 @@
+﻿@startuml
+title PUT /book/{Identifier}/rent - Rent a Book
+skinparam dpi 160
+
+actor Client
+participant "BookRentEndpoint" as Endpoint
+participant "IBookRepository" as RepoI
+participant "BookRepository" as Repo
+database "DB" as DB
+
+Client -> Endpoint : HTTP PUT /book/{Identifier}/rent
+activate Endpoint
+Endpoint -> RepoI : GetByIdentifierAsync(Identifier)
+activate RepoI
+RepoI -> Repo : (DI) call implementation
+activate Repo
+Repo -> DB : [SELECT BOOK BY IDENTIFIER]
+DB --> Repo : Book | null
+Repo --> RepoI : Book | null
+deactivate Repo
+RepoI --> Endpoint : Book | null
+deactivate RepoI
+Endpoint -> Endpoint : if book == null AddError("Book not found")
+Endpoint -> Endpoint : if TotalAvailable <= 0 AddError("Not available")
+Endpoint -> Endpoint : ThrowIfAnyErrors()
+Endpoint -> Endpoint : totalAvailable = max((book.TotalAvailable - 1), 0)
+Endpoint -> RepoI : UpdateTotalAvailableAsync(id, totalAvailable)
+activate RepoI
+RepoI -> Repo : (DI) call implementation
+activate Repo
+Repo -> DB : [UPDATE TOTAL AVAILABLE]
+DB --> Repo : rows affected
+Repo --> RepoI : ok
+deactivate Repo
+RepoI --> Endpoint : ok
+deactivate RepoI
+Endpoint --> Client : 200 OK { totalAvailable }
+deactivate Endpoint
+@enduml

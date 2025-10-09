@@ -1,0 +1,40 @@
+﻿@startuml
+title POST /book/{Identifier}/return - Return a Book
+skinparam dpi 160
+
+actor Client
+participant "BookReturnEndpoint" as Endpoint
+participant "IBookRepository" as RepoI
+participant "BookRepository" as Repo
+database "DB" as DB
+
+Client -> Endpoint : HTTP POST /book/{Identifier}/return
+activate Endpoint
+Endpoint -> RepoI : GetByIdentifierAsync(Identifier)
+activate RepoI
+RepoI -> Repo : (DI) call implementation
+activate Repo
+Repo -> DB : [SELECT BOOK BY IDENTIFIER]
+DB --> Repo : Book | null
+Repo --> RepoI : Book | null
+deactivate Repo
+RepoI --> Endpoint : Book | null
+deactivate RepoI
+Endpoint -> Endpoint : if book == null AddError("Book not found")
+Endpoint -> Endpoint : ThrowIfAnyErrors()
+Endpoint -> Endpoint : totalAvailable = book.TotalAvailable + 1
+Endpoint -> Endpoint : if totalAvailable > book.Total AddError("Cannot exceed total inventory")
+Endpoint -> Endpoint : ThrowIfAnyErrors()
+Endpoint -> RepoI : UpdateTotalAvailableAsync(id, totalAvailable)
+activate RepoI
+RepoI -> Repo : (DI) call implementation
+activate Repo
+Repo -> DB : [UPDATE TOTAL AVAILABLE]
+DB --> Repo : rows affected
+Repo --> RepoI : ok
+deactivate Repo
+RepoI --> Endpoint : ok
+deactivate RepoI
+Endpoint --> Client : 200 OK { totalAvailable }
+deactivate Endpoint
+@enduml

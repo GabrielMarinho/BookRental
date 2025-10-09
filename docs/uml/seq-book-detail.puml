@@ -1,0 +1,27 @@
+﻿@startuml
+title GET /book/{Identifier} - Book Detail
+skinparam dpi 160
+
+actor Client
+participant "BookDetailEndpoint" as Endpoint
+participant "IBookRepository" as RepoI
+participant "BookRepository" as Repo
+database "DB" as DB
+
+Client -> Endpoint : HTTP GET /book/{Identifier}
+activate Endpoint
+Endpoint -> RepoI : GetByIdentifierAsync(Identifier)
+activate RepoI
+RepoI -> Repo : (DI) call implementation
+activate Repo
+Repo -> DB : [SELECT BOOK BY IDENTIFIER]
+DB --> Repo : Book | null
+Repo --> RepoI : Book | null
+deactivate Repo
+RepoI --> Endpoint : Book | null
+deactivate RepoI
+Endpoint -> Endpoint : if null AddError("Book not found")\nThrowIfAnyErrors()
+Endpoint -> Endpoint : Map Book -> BookDto
+Endpoint --> Client : 200 OK { book }
+deactivate Endpoint
+@enduml
